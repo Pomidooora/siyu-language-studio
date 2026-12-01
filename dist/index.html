@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="学习阿拉伯语、俄语、日语和西班牙语基础词汇，并逐句对照阅读文章。">
+<title>四语 · 语言学习</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="words.js"></script>
+<script defer src="lessons.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="#study"><span class="logo" aria-hidden="true">四</span><span>四语<small>语言学习</small></span></a>
+  <nav aria-label="学习方式">
+    <a href="#study" data-page="study"><span class="nav-icon" aria-hidden="true" data-icon="book"></span>基础学习</a>
+    <a href="#reading" data-page="reading"><span class="nav-icon" aria-hidden="true" data-icon="text"></span>文章精读</a>
+    <a href="#review" data-page="review"><span class="nav-icon" aria-hidden="true" data-icon="bookmark"></span>生词收藏</a>
+  </nav>
+  <div class="aside-bottom"><span class="online-dot"></span>学习进度保存在此浏览器</div>
+</aside>
+<main>
+  <div class="top"><span>我的学习空间</span><span class="ui-lang">简体中文</span></div>
+  <section class="hero">
+    <div><p class="hero-label">四语学习空间</p><h1 id="title">今天，学一点新语言。</h1><p id="subtitle">从字母、常用词汇和基础语法开始。</p></div>
+    <div class="motif" aria-hidden="true"><i>あ</i><i>Я</i><i>ع</i><i>ñ</i></div>
+  </section>
+  <section class="language-section" aria-labelledby="language-title"><h2 id="language-title">选择语言</h2><div id="languages" class="language-grid"></div></section>
+  <section id="study" class="view">
+    <div class="section-head"><h2 id="study-title">基础词汇</h2><label class="search"><span aria-hidden="true" data-icon="search"></span><input id="search" type="search" placeholder="搜索单词或中文释义" aria-label="搜索单词或中文释义"></label></div>
+    <div class="categories" id="categories"></div>
+    <div id="vocab-panel" class="panel">
+      <div class="panel-head"><div><h3 id="category-title"></h3><p id="lesson-note"></p></div><span id="progress" class="progress"></span></div>
+      <div id="words"></div>
+      <div class="pagination"><button id="previous" type="button">上一页</button><span id="page-number"></span><button id="next" type="button">下一页</button></div>
+    </div>
+    <div id="lesson-panel" class="panel" hidden></div>
+  </section>
+  <section id="reading" class="view" hidden>
+    <div class="section-head"><h2>文章精读</h2><button class="secondary" id="sample" type="button">载入示例</button></div>
+    <form id="reader" class="panel reader">
+      <label for="article">粘贴原文</label>
+      <textarea id="article" rows="5" maxlength="3000" required placeholder="粘贴一段你想读懂的文章…"></textarea>
+      <details><summary>已有中文译文？</summary><label for="manual">粘贴中文译文，每行对应一句原文</label><textarea id="manual" rows="3"></textarea></details>
+      <div class="form-end"><p>自动翻译会将原文发送给 MyMemory 翻译服务。也可以使用你自己的中文译文。</p><button class="primary" id="translate" type="submit">生成对照阅读</button></div>
+      <p id="reading-status" role="status"></p>
+    </form>
+    <div id="results" hidden><div class="section-head"><h2>原文与译文</h2></div><p class="reading-tip">紫色标记是词库中的词汇。点击标记可查看基础释义和收听发音。</p><div id="lookup" class="lookup" role="status" hidden></div><div id="pairs"></div></div>
+  </section>
+  <section id="review" class="view" hidden><div class="section-head"><h2>生词收藏</h2></div><div class="panel" id="saved"></div></section>
+  <p class="speech-message" id="speech-message" role="status"></p>
+</main>
+</div>
+</body>
+</html>
