@@ -16,12 +16,12 @@ const languages = [
   ['es','es-ES','西班牙语','Español','ñ','#fbefdf','#966222']
 ];
 const numberNames = [
-  'صفر واحد اثنان ثلاثة أربعة خمسة ستة سبعة ثمانية تسعة عشرة أحد_عشر اثنا_عشر ثلاثة_عشر أربعة_عشر خمسة_عشر ستة_عشر سبعة_عشر ثمانية_عشر تسعة_عشر عشرون ثلاثون أربعون خمسون ستون سبعون ثمانون تسعون مئة ألف',
-  'ноль один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто сто тысяча',
-  'ゼロ 一 二 三 四 五 六 七 八 九 十 十一 十二 十三 十四 十五 十六 十七 十八 十九 二十 三十 四十 五十 六十 七十 八十 九十 百 千',
-  'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa cien mil'
+  'صفر واحد اثنان ثلاثة أربعة خمسة ستة سبعة ثمانية تسعة عشرة أحد_عشر اثنا_عشر ثلاثة_عشر أربعة_عشر خمسة_عشر ستة_عشر سبعة_عشر ثمانية_عشر تسعة_عشر عشرون ثلاثون أربعون خمسون ستون سبعون ثمانون تسعون مئة ألف عشرة_آلاف مئة_ألف مليون عشرة_ملايين مئة_مليون',
+  'ноль один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто сто тысяча десять_тысяч сто_тысяч миллион десять_миллионов сто_миллионов',
+  'ゼロ 一 二 三 四 五 六 七 八 九 十 十一 十二 十三 十四 十五 十六 十七 十八 十九 二十 三十 四十 五十 六十 七十 八十 九十 百 千 一万 十万 百万 一千万 一億',
+  'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa cien mil diez_mil cien_mil un_millón diez_millones cien_millones'
 ].map(line => line.split(' ').map(word => word.replaceAll('_', ' ')));
-const numberMeanings = [...Array.from({length:21}, (_,i) => i),30,40,50,60,70,80,90,100,1000];
+const numberMeanings = [...Array.from({length:21}, (_,i) => i),30,40,50,60,70,80,90,100,1000,10000,100000,1000000,10000000,100000000];
 const weekdayNames = [
   'الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت الأحد',
   'понедельник вторник среда четверг пятница суббота воскресенье',
@@ -29,9 +29,29 @@ const weekdayNames = [
   'lunes martes miércoles jueves viernes sábado domingo'
 ].map(line => line.split(' '));
 const weekdayMeanings = [...'一二三四五六日'].map(day => '星期' + day);
-const vocab = [numberMeanings.map((n,i) => [String(n),...numberNames.map(words => words[i])]),
-  weekdayMeanings.map((day,i) => [day,...weekdayNames.map(words => words[i])]),...lists];
-const categories = ['数字','星期','常用动词','基础名词','基础形容词','字母表','语法表'];
+const largeNumberLabels = ['1万','10万','100万','1000万','1亿'];
+const numberReadings = 'ぜろ いち に さん よん ご ろく なな はち きゅう じゅう じゅういち じゅうに じゅうさん じゅうよん じゅうご じゅうろく じゅうなな じゅうはち じゅうきゅう にじゅう さんじゅう よんじゅう ごじゅう ろくじゅう ななじゅう はちじゅう きゅうじゅう ひゃく せん いちまん じゅうまん ひゃくまん いっせんまん いちおく'.split(' ');
+const weekdayReadings = 'げつようび かようび すいようび もくようび きんようび どようび にちようび'.split(' ');
+const alphabetCategory = 5;
+const phraseCategory = 7;
+const nounCategory = 3;
+const vocab = [
+  numberMeanings.map((n,i) => [String(n),...numberNames.map(words => words[i]),numberReadings[i]]),
+  weekdayMeanings.map((day,i) => [day,...weekdayNames.map(words => words[i]),weekdayReadings[i]]),
+  ...lists.map((rows,group) => rows.map((row,i) => [...row,japaneseReadings[group][i]]))
+];
+const nounIndexes = nounThemes.map(({existing,words}) => [
+  ...existing.map(name => vocab[nounCategory].findIndex(row => row[0] === name)),
+  ...words.map(word => vocab[nounCategory].push(word)-1)
+]);
+vocab[phraseCategory] = everydayPhrases;
+const categories = ['数字','星期','常用动词','基础名词','基础形容词','字母表','语法表','基础常用语'];
+const phraseNotes = [
+  '以现代标准阿拉伯语为主。日常聊天也常用地方口语，表达会因地区而异。',
+  '包含礼貌表达和熟人间的说法。「Конечно」用来答应请求，回应感谢可用「Не за что」。这里的「Я не понял」是男性说法，女性说「Я не поняла」。',
+  '以礼貌体为主。「大丈夫ですよ」可用于安抚对方。「またね」适合熟人之间。',
+  '收录常用表达。「Por supuesto」用于肯定或答应请求，「No pasa nada」可用于安慰或回应小事的道歉。'
+];
 const notes = [
   ['独立读法。跟名词连用时，部分数字会随性别和语法改变。','以下是独立使用时的基本形式。','这里使用常见独立读法，如「四」读 よん，「七」读 なな。','这里使用独立读法，如 100 单独使用时写 cien。'],
   ['按周一至周日排列。'],
@@ -51,39 +71,50 @@ function read(key, fallback) {
 function write(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
 }
+let studyLocale = read('siyu-study-locale', 'zh') === 'en' ? 'en' : 'zh';
+const manualDrafts = {zh:'',en:''};
+const isEnglish = () => studyLocale === 'en';
+const tr = key => isEnglish() ? englishText[key] ?? key : key;
+const languageName = lang => isEnglish() ? englishLanguages[lang] : languages[lang][2];
+const categoryName = group => isEnglish() ? englishCategories[group] : categories[group];
+const themeName = theme => isEnglish() ? englishThemes[theme+1] : theme === -1 ? '全部' : nounThemes[theme].name;
+function meaningFor(group,index) {
+  const value = vocab[group][index][0];
+  if (!isEnglish()) return value;
+  return group === 0 ? Number(value).toLocaleString('en') : englishMeanings[group][index];
+}
+function studyProgress(count,total) {
+  return tr('已学') + ' ' + count + ' / ' + total;
+}
 let language = read('siyu-language', 3);
 if (!languages[language]) language = 3;
 const saved = new Set(read('siyu-saved', []));
 const learned = new Set(read('siyu-learned', []));
 let category = 0;
+let nounTheme = -1;
 let page = 0;
 let view = 'study';
 let readingRun = 0;
 let speechTimer;
 const perPage = 10;
-const voiceAliases = { '一':'いち','二':'に','三':'さん','四':'よん','五':'ご','六':'ろく','七':'なな','八':'はち','九':'きゅう','十':'じゅう' };
-function voiceText(word, lang) {
-  if (lang !== 2 || !/^[一二三四五六七八九十百千]+$/.test(word)) return word;
-  return [...word].map(char => voiceAliases[char] ?? ({百:'ひゃく',千:'せん'})[char]).join('');
-}
 function notifySpeech(message) {
   $('speech-message').textContent = message;
   clearTimeout(speechTimer);
   speechTimer = setTimeout(() => $('speech-message').textContent = '', 4500);
 }
 function speak(word, lang) {
-  if (!('speechSynthesis' in window)) return notifySpeech('当前浏览器无法播放语音。');
+  if (!('speechSynthesis' in window)) return notifySpeech(tr('当前浏览器无法播放语音。'));
   const synth = window.speechSynthesis;
   const voices = synth.getVoices();
   const voice = voices.find(v => v.lang.toLowerCase() === languages[lang][1].toLowerCase()) ??
     voices.find(v => v.lang.toLowerCase().split(/[-_]/)[0] === languages[lang][0]);
-  if (voices.length && !voice) return notifySpeech('此设备尚未安装' + languages[lang][2] + '语音。');
-  const utterance = new SpeechSynthesisUtterance(voiceText(word, lang));
+  if (voices.length && !voice) return notifySpeech(isEnglish() ? 'No ' + languageName(lang) + ' voice is installed on this device.' : '此设备尚未安装' + languageName(lang) + '语音。');
+  const utterance = new SpeechSynthesisUtterance(word);
   utterance.lang = languages[lang][1];
   if (voice) utterance.voice = voice;
   utterance.rate = .85;
   utterance.onerror = event => {
-    if (!['interrupted','canceled'].includes(event.error)) notifySpeech('语音暂时无法播放，请检查设备的语言语音设置。');
+    if (!['interrupted','canceled'].includes(event.error)) notifySpeech(tr('语音暂时无法播放，请检查设备的语言语音设置。'));
   };
   synth.cancel();
   synth.speak(utterance);
@@ -112,6 +143,13 @@ function toggle(set, key, storage, button, label) {
   button.setAttribute('aria-label', label[Number(set.has(key))]);
   button.title = label[Number(set.has(key))];
 }
+function wordReading(lang,group,index) {
+  const data = vocab[group][index];
+  if (lang === 0) return arabicReadings[group]?.[index];
+  if (lang === 1) return romanizeRussian(data[2]);
+  if (lang === 2) return data[5];
+  return '';
+}
 function rowFor(lang, group, index) {
   const data = vocab[group][index];
   const word = data[lang+1];
@@ -120,66 +158,116 @@ function rowFor(lang, group, index) {
   const term = element('span','word',word);
   term.lang = languages[lang][0];
   term.dir = 'auto';
-  const meaning = element('span','meaning',data[0] + (view === 'review' ? ' · ' + languages[lang][2] : ''));
+  const termBlock = element('div','term-block');
+  termBlock.append(term);
+  const reading = wordReading(lang,group,index);
+  if (reading) {
+    const guide = element('span','kana-guide',reading);
+    guide.lang = lang === 2 ? 'ja' : languages[lang][0] + '-Latn';
+    guide.dir = 'ltr';
+    termBlock.append(guide);
+  }
+  const largeLabel = group === 0 ? largeNumberLabels[index - (numberMeanings.length - largeNumberLabels.length)] : '';
+  const label = largeLabel && !isEnglish() ? largeLabel + ' · ' + Number(data[0]).toLocaleString('en') : meaningFor(group,index);
+  const meaning = element('span','meaning',label + (view === 'review' ? ' · ' + languageName(lang) : ''));
   const controls = element('div','actions');
-  const labels = ['收藏','取消收藏'];
+  const labels = ['收藏','取消收藏'].map(tr);
   const save = action('bookmark',labels[Number(saved.has(key))],() => {
     toggle(saved,key,'siyu-saved',save,labels);
     if (view === 'review') renderSaved();
   },saved.has(key));
-  const states = ['标为已学','取消已学'];
+  const states = ['标为已学','取消已学'].map(tr);
   const check = action('check',states[Number(learned.has(key))],() => {
     toggle(learned,key,'siyu-learned',check,states);
     row.classList.toggle('learned-row',learned.has(key));
-    if (category < vocab.length) renderProgress();
+    if (vocab[category]) renderProgress();
   },learned.has(key));
-  controls.append(action('audio','播放发音',() => speak(word,lang)),save,check);
+  // Whole Japanese phrases keep their original spelling for speech, including particles.
+  const spoken = group === 0 && lang === 2 ? reading : word;
+  controls.append(action('audio',tr('播放发音'),() => speak(spoken,lang)),save,check);
   row.classList.toggle('learned-row',learned.has(key));
-  row.append(term,meaning,controls);
+  row.append(termBlock,meaning,controls);
   return row;
 }
+function toKatakana(reading) {
+  return reading.replace(/[ぁ-ゖ]/g, char => String.fromCharCode(char.charCodeAt(0)+96));
+}
+function visibleIndexes() {
+  return category === nounCategory && nounTheme !== -1
+    ? nounIndexes[nounTheme] : vocab[category].map((_,index) => index);
+}
 function renderProgress() {
-  const count = vocab[category].filter((_,i) => learned.has([language,category,i].join(':'))).length;
-  $('progress').textContent = '已学 ' + count + ' / ' + vocab[category].length;
+  const indexes = visibleIndexes();
+  const count = indexes.filter(i => learned.has([language,category,i].join(':'))).length;
+  $('progress').textContent = studyProgress(count,indexes.length);
 }
 function normalize(s, lang = language) {
-  const normalized = s.normalize('NFC').toLowerCase();
+  const normalized = s.normalize('NFC').toLowerCase().replace(/’/g,"'");
   return lang === 0 ? normalized.replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا') : normalized;
 }
+function normalizeLatin(value) {
+  return value.toLowerCase().normalize('NFD').replace(/[\p{M}ʿʾʹʺ']/gu,'');
+}
 function renderWords() {
-  const isLesson = category >= vocab.length;
+  const isLesson = !vocab[category];
+  $('noun-themes').hidden = category !== nounCategory;
+  $('phrase-sources').hidden = category !== phraseCategory;
   $('vocab-panel').hidden = isLesson;
   $('lesson-panel').hidden = !isLesson;
   $('search').parentElement.hidden = isLesson;
   [...$('categories').children].forEach((button,i) => button.setAttribute('aria-pressed',i === category));
   if (isLesson) { renderLesson(); return; }
   const query = normalize($('search').value.trim());
-  const matches = vocab[category].map((data,index) => ({data,index})).filter(({data}) =>
-    normalize(data[language+1]).includes(query) || data[0].includes(query));
+  const latinQuery = language < 2 ? normalizeLatin(query) : '';
+  const matches = visibleIndexes().filter(index => {
+    const data = vocab[category][index];
+    const label = category === 0 ? largeNumberLabels[index - (numberMeanings.length - largeNumberLabels.length)] : '';
+    const reading = wordReading(language,category,index);
+    return normalize(data[language+1]).includes(query) || normalize(meaningFor(category,index)).includes(query) || (category === 0 && data[0].includes(query))
+      || (label && normalize(label).includes(query))
+      || (reading && normalize(reading).includes(query))
+      || (latinQuery && normalizeLatin(reading).includes(latinQuery))
+      || (language === 2 && toKatakana(reading).includes(query));
+  });
   const pages = Math.max(1, Math.ceil(matches.length/perPage));
   page = Math.min(page,pages-1);
-  $('category-title').textContent = categories[category];
-  $('lesson-note').textContent = notes[category][language] ?? notes[category][0];
+  $('category-title').textContent = category === nounCategory && nounTheme !== -1 ? themeName(nounTheme) : categoryName(category);
+  const vocabularyNotes = isEnglish() ? englishVocabularyNotes : notes;
+  const currentPhraseNotes = isEnglish() ? englishPhraseNotes : phraseNotes;
+  $('lesson-note').textContent = category === phraseCategory ? currentPhraseNotes[language] : vocabularyNotes[category][language] ?? vocabularyNotes[category][0];
+  if (category === phraseCategory) renderPhraseSources();
   renderProgress();
-  $('words').replaceChildren(...matches.slice(page*perPage,(page+1)*perPage).map(({index}) => rowFor(language,category,index)));
-  if (!matches.length) $('words').append(element('div','empty','这个分类里没有匹配的单词。'));
+  $('words').replaceChildren(...matches.slice(page*perPage,(page+1)*perPage).map(index => rowFor(language,category,index)));
+  if (!matches.length) $('words').append(element('div','empty',tr('这个分类里没有匹配的单词。')));
   $('page-number').textContent = (page+1) + ' / ' + pages;
   $('previous').disabled = page === 0;
   $('next').disabled = page >= pages-1;
 }
+function renderPhraseSources() {
+  $('phrase-links').replaceChildren(...phraseSources[language].map(([label,url],i) => {
+    const item = element('li');
+    const link = element('a','',isEnglish() ? englishSourceLabels[language][i] : label);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    item.append(link);
+    return item;
+  }));
+}
 function renderLesson() {
   const lang = language;
-  const isAlphabet = category === vocab.length;
+  const isAlphabet = category === alphabetCategory;
   const lesson = grammar[lang];
+  const english = isEnglish() ? englishGrammar[lang] : null;
   const entries = isAlphabet ? alphabet[lang] : [...lesson.rows, ...lesson.examples];
   const keys = entries.map((_,i) => 'lesson:' + [lang,category,i].join(':'));
   const progressLabel = element('span','progress');
   const updateProgress = () => {
-    progressLabel.textContent = '已学 ' + keys.filter(key => learned.has(key)).length + ' / ' + keys.length;
+    progressLabel.textContent = studyProgress(keys.filter(key => learned.has(key)).length,keys.length);
   };
   function completion(index, row) {
     const key = keys[index];
-    const labels = ['标为已学','取消已学'];
+    const labels = ['标为已学','取消已学'].map(tr);
     const done = action('check',labels[Number(learned.has(key))],() => {
       toggle(learned,key,'siyu-learned',done,labels);
       row.classList.toggle('learned-row',learned.has(key));
@@ -192,13 +280,13 @@ function renderLesson() {
     const group = element('div','pronunciation');
     const term = element('bdi','',word);
     term.lang = languages[lang][0];
-    group.append(term,action('audio','播放发音：'+word,() => speak(spoken,lang)));
+    group.append(term,action('audio',tr('播放发音')+' · '+word,() => speak(spoken,lang)));
     return group;
   }
   const head = element('div','panel-head');
   const copy = element('div');
-  const title = isAlphabet ? (lang === 2 ? '平假名与片假名' : '字母表') : lesson.title;
-  copy.append(element('h3','',title),element('p','',isAlphabet ? alphabetNotes[lang] : lesson.note));
+  const title = isAlphabet ? tr(lang === 2 ? '平假名与片假名' : '字母表') : english ? lesson.title.split(' · ')[0] + ' · to do' : lesson.title;
+  copy.append(element('h3','',title),element('p','',isAlphabet ? (isEnglish() ? englishAlphabetNotes : alphabetNotes)[lang] : english?.note ?? lesson.note));
   head.append(copy,progressLabel);
   updateProgress();
   const panel = $('lesson-panel');
@@ -216,7 +304,7 @@ function renderLesson() {
   const scroll = element('div','grammar-scroll');
   const table = element('table','grammar-table');
   const header = table.createTHead().insertRow();
-  [...lesson.headings,'已学'].forEach(label => {
+  [...(english?.headings ?? lesson.headings),tr('已学')].forEach(label => {
     const heading = element('th','',label);
     heading.scope = 'col';
     header.append(heading);
@@ -224,7 +312,7 @@ function renderLesson() {
   const body = table.createTBody();
   lesson.rows.forEach(([label,...forms],i) => {
     const row = body.insertRow();
-    const heading = element('th','',label);
+    const heading = element('th','',english?.labels[i] ?? label);
     heading.scope = 'row';
     row.append(heading);
     forms.forEach(form => {
@@ -234,11 +322,11 @@ function renderLesson() {
     row.insertCell().append(completion(i,row));
   });
   scroll.append(table);
-  panel.append(scroll,element('h3','grammar-examples-heading','例句'));
+  panel.append(scroll,element('h3','grammar-examples-heading',tr('例句')));
   lesson.examples.forEach(([sentence,translation,note],i) => {
     const row = element('div','grammar-example');
     const text = element('div');
-    text.append(pronunciation(sentence),element('p','',translation),element('p','grammar-note',note));
+    text.append(pronunciation(sentence),element('p','',english?.examples[i][0] ?? translation),element('p','grammar-note',english?.examples[i][1] ?? note));
     row.append(text,completion(lesson.rows.length+i,row));
     panel.append(row);
   });
@@ -246,7 +334,7 @@ function renderLesson() {
 function renderSaved() {
   $('saved').replaceChildren(...[...saved].reverse().map(key => key.split(':').map(Number))
     .filter(([lang,group,index]) => languages[lang] && vocab[group]?.[index]).map(values => rowFor(...values)));
-  if (!$('saved').childElementCount) $('saved').append(element('div','empty','点击单词旁的书签，把想复习的词存到这里。'));
+  if (!$('saved').childElementCount) $('saved').append(element('div','empty',tr('点击单词旁的书签，把想复习的词存到这里。')));
 }
 function resetReading() {
   readingRun++;
@@ -264,32 +352,47 @@ function chooseLanguage(i) {
     $('article').dir = 'auto';
   }
   [...$('languages').children].forEach((button,index) => button.setAttribute('aria-pressed',index === i));
-  $('study-title').textContent = languages[i][2] + ' · 基础学习';
+  $('study-title').textContent = languageName(i) + ' · ' + tr('基础学习');
   renderWords();
 }
-languages.forEach(([code,,name,native,letter,bg,fg],i) => {
-  const button = element('button','language');
-  button.type = 'button';
-  button.style.setProperty('--chip',bg);
-  button.style.setProperty('--letter',fg);
-  const badge = element('span','letter',letter);
-  badge.setAttribute('aria-hidden','true');
-  const names = element('span');
-  const endonym = element('small','',native);
-  endonym.lang = code;
-  names.append(element('strong','',name),endonym);
-  button.append(badge,names);
-  button.onclick = () => chooseLanguage(i);
-  $('languages').append(button);
-});
-categories.forEach((name,i) => {
-  const button = element('button','',name);
-  button.type = 'button';
-  const count = vocab[i]?.length;
-  if (count) button.append(element('small','',count));
-  button.onclick = () => { category = i; page = 0; renderWords(); };
-  $('categories').append(button);
-});
+function renderStudyControls() {
+  ['languages','categories','noun-themes'].forEach(id => $(id).replaceChildren());
+  languages.forEach(([code,,,native,letter,bg,fg],i) => {
+    const button = element('button','language');
+    button.type = 'button';
+    button.style.setProperty('--chip',bg);
+    button.style.setProperty('--letter',fg);
+    const badge = element('span','letter',letter);
+    badge.setAttribute('aria-hidden','true');
+    const names = element('span');
+    const endonym = element('small','',native);
+    endonym.lang = code;
+    names.append(element('strong','',languageName(i)),endonym);
+    button.append(badge,names);
+    button.onclick = () => chooseLanguage(i);
+    $('languages').append(button);
+  });
+  categories.forEach((_,i) => {
+    const button = element('button','',categoryName(i));
+    button.type = 'button';
+    const count = vocab[i]?.length;
+    if (count) button.append(element('small','',count));
+    button.onclick = () => { category = i; page = 0; renderWords(); };
+    $('categories').append(button);
+  });
+  Array.from({length:nounThemes.length+1},(_,i) => i).forEach(i => {
+    const button = element('button','',themeName(i-1));
+    button.type = 'button';
+    button.setAttribute('aria-pressed',i === nounTheme+1);
+    button.onclick = () => {
+      nounTheme = i-1;
+      page = 0;
+      [...$('noun-themes').children].forEach((tab,j) => tab.setAttribute('aria-pressed',i === j));
+      renderWords();
+    };
+    $('noun-themes').append(button);
+  });
+}
 $('previous').onclick = () => { page--; renderWords(); };
 $('next').onclick = () => { page++; renderWords(); };
 $('search').oninput = () => { page = 0; renderWords(); };
@@ -300,14 +403,14 @@ function route() {
   document.querySelectorAll('[data-page]').forEach(link => {
     if (link.dataset.page === view) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
   });
-  $('language-title').textContent = view === 'reading' ? '选择原文语言' : '选择语言';
+  $('language-title').textContent = tr(view === 'reading' ? '选择原文语言' : '选择语言');
   document.querySelector('.language-section').hidden = view === 'review';
   const headings = {
     study: ['今天，学一点新语言。','从字母、常用词汇和基础语法开始。'],
     reading: ['把文章，读成双语。','逐句对照原文和中文，点击高亮词汇查看释义。'],
     review: ['复习你收藏的单词。','四种语言的收藏都在这里。']
   };
-  [$('title').textContent,$('subtitle').textContent] = headings[view];
+  [$('title').textContent,$('subtitle').textContent] = headings[view].map(tr);
   if (view === 'review') renderSaved();
   if (view === 'study') renderWords();
   window.scrollTo(0,0);
@@ -358,8 +461,8 @@ function renderHighlighted(target, sentence, lang) {
     button.type = 'button';
     button.onclick = () => {
       const lookup = $('lookup');
-      const terms = [...new Set(match.map(item => item.data[0]))].join('、');
-      lookup.replaceChildren(element('strong','',exact),element('span','',terms),action('audio','播放发音',() => speak(exact,lang)));
+      const terms = [...new Set(match.map(({group,index}) => meaningFor(group,index)))].join(isEnglish() ? ', ' : '、');
+      lookup.replaceChildren(element('strong','',exact),element('span','',terms),action('audio',tr('播放发音'),() => speak(exact,lang)));
       lookup.hidden = false;
       lookup.scrollIntoView({block:'nearest'});
     };
@@ -375,28 +478,31 @@ function showPairs(sentences, translations, lang) {
     original.lang = languages[lang][0];
     original.dir = 'auto';
     renderHighlighted(original,sentence,lang);
-    pair.append(original,element('div','',translations[i] || '此句暂无译文。'));
+    pair.append(original,element('div','',translations[i] || tr('此句暂无译文。')));
     return pair;
   }));
   $('results').hidden = false;
 }
 $('sample').onclick = () => {
   resetReading();
-  const [text,translations] = samples[language];
+  const [text,zh] = samples[language];
+  Object.assign(manualDrafts,{zh,en:englishSamples[language]});
+  const translations = manualDrafts[studyLocale];
   $('article').value = text;
   $('manual').value = translations;
   showPairs(text.split('\n'),translations.split('\n'),language);
 };
-async function translateSentence(sentence, lang) {
+async function translateSentence(sentence, lang, target) {
   if (new TextEncoder().encode(sentence).length > 500) return '';
-  const query = new URLSearchParams({q:sentence,langpair:languages[lang][0]+'|zh-CN',mt:'1'});
+  const query = new URLSearchParams({q:sentence,langpair:languages[lang][0]+'|'+target,mt:'1'});
   try {
     const response = await fetch('https://api.mymemory.translated.net/get?' + query, {signal:AbortSignal.timeout(12000)});
     if (!response.ok) return '';
     const data = await response.json();
     if (Number(data.responseStatus) !== 200 || typeof data.responseData?.translatedText !== 'string') return '';
     const translation = data.responseData.translatedText.trim();
-    return /\p{Script=Han}/u.test(translation) && normalize(translation,lang) !== normalize(sentence,lang) ? translation : '';
+    const expectedScript = target === 'en' ? /[A-Za-z]/ : /\p{Script=Han}/u;
+    return expectedScript.test(translation) && normalize(translation,lang) !== normalize(sentence,lang) ? translation : '';
   } catch { return ''; }
 }
 $('reader').onsubmit = async event => {
@@ -404,14 +510,15 @@ $('reader').onsubmit = async event => {
   resetReading();
   const current = readingRun;
   const lang = language;
+  const target = isEnglish() ? 'en' : 'zh-CN';
   const raw = $('article').value.trim();
   const sentences = splitSentences(raw,lang);
-  if (!sentences.length) { $('reading-status').textContent = '请输入原文。'; return; }
+  if (!sentences.length) { $('reading-status').textContent = tr('请输入原文。'); return; }
   const manual = $('manual').value.trim();
   if (manual) {
     const lines = manual.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     if (lines.length !== sentences.length) {
-      $('reading-status').textContent = '已识别 ' + sentences.length + ' 句原文，请输入相同数量的中文译文，每句一行。';
+      $('reading-status').textContent = isEnglish() ? 'Found ' + sentences.length + ' original sentences. Enter the same number of English lines, one per sentence.' : '已识别 ' + sentences.length + ' 句原文，请输入相同数量的中文译文，每句一行。';
       showPairs(sentences,[],lang);
       return;
     }
@@ -419,23 +526,52 @@ $('reader').onsubmit = async event => {
     return;
   }
   $('translate').disabled = true;
-  $('reading-status').textContent = '正在逐句翻译…';
+  $('reading-status').textContent = tr('正在逐句翻译…');
   const translations = [];
   for (let i = 0; i < sentences.length; i += 5) {
-    translations.push(...await Promise.all(sentences.slice(i,i+5).map(sentence => translateSentence(sentence,lang))));
+    translations.push(...await Promise.all(sentences.slice(i,i+5).map(sentence => translateSentence(sentence,lang,target))));
     if (current !== readingRun) return;
-    $('reading-status').textContent = '已处理 ' + translations.length + ' / ' + sentences.length + ' 句…';
+    $('reading-status').textContent = isEnglish() ? 'Processed ' + translations.length + ' / ' + sentences.length + ' sentences…' : '已处理 ' + translations.length + ' / ' + sentences.length + ' 句…';
   }
   $('translate').disabled = false;
   showPairs(sentences,translations,lang);
   const missing = translations.filter(text => !text).length;
-  $('reading-status').textContent = missing ? missing + ' 句未取得中文译文。可以将长句分行后重试，或粘贴中文译文。已返回的译文由机器生成。' : '已生成机器译文，适合辅助理解原文。';
+  const unavailable = isEnglish()
+    ? missing + ' sentences have no English translation. Split long sentences across lines and try again, or paste your own translation.'
+    : missing + ' 句未取得中文译文。可以将长句分行后重试，或粘贴中文译文。已返回的译文由机器生成。';
+  $('reading-status').textContent = missing ? unavailable : tr('已生成机器译文，适合辅助理解原文。');
 };
 $('article').dir = 'auto';
 $('article').addEventListener('input', () => {
+  manualDrafts.zh = manualDrafts.en = '';
   $('manual').value = '';
   resetReading();
 });
-$('manual').addEventListener('input',resetReading);
-chooseLanguage(language);
-route();
+$('manual').addEventListener('input',() => {
+  manualDrafts[studyLocale] = $('manual').value;
+  resetReading();
+});
+const localizedNodes = [
+  ...Array.from(document.querySelectorAll('[data-i18n]'),node => [node,'textContent',node.textContent]),
+  ...Array.from(document.querySelectorAll('[data-i18n-placeholder]'),node => [node,'placeholder',node.placeholder])
+];
+const localizedLabels = Array.from(document.querySelectorAll('[data-i18n-aria]'),node => [node,node.getAttribute('aria-label')]);
+function applyLocale() {
+  document.documentElement.lang = isEnglish() ? 'en' : 'zh-CN';
+  document.title = tr('四语 · 语言学习');
+  localizedNodes.forEach(([node,property,key]) => node[property] = tr(key));
+  localizedLabels.forEach(([node,key]) => node.setAttribute('aria-label',tr(key)));
+  $('study-locale').value = studyLocale;
+  renderStudyControls();
+  chooseLanguage(language);
+  route();
+}
+$('study-locale').onchange = event => {
+  manualDrafts[studyLocale] = $('manual').value;
+  studyLocale = event.target.value === 'en' ? 'en' : 'zh';
+  write('siyu-study-locale',studyLocale);
+  $('manual').value = manualDrafts[studyLocale];
+  resetReading();
+  applyLocale();
+};
+applyLocale();

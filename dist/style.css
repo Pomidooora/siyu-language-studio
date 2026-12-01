@@ -108,3 +108,12 @@ summary{cursor:pointer;color:var(--accent)}
 .grammar-example{padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .grammar-example p{margin:5px 0}
 @media(max-width:530px){.alphabet-grid{padding:9px;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}.grammar-table th,.grammar-table td{padding:8px 6px}.grammar-table td{font-size:15px}.grammar-table th{font-size:13px}}
+.term-block{min-width:0;display:grid;gap:3px}
+.kana-guide{color:var(--muted);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
+#noun-themes{margin-top:-3px}
+#noun-themes button{padding:6px 11px}
+.phrase-sources{padding:11px 19px;border-bottom:1px solid var(--line);font-size:.9375rem}
+.phrase-sources li+li{margin-top:5px}
+.phrase-sources a{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+select.ui-lang{appearance:none;color:var(--ink);padding-right:30px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23676477' stroke-width='1.5' d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center/14px}
+@media(max-width:530px){html[lang=en] nav a{font-size:12px}html[lang=en] .nav-icon{display:none}}
