@@ -166,6 +166,50 @@ function wordTerm(word,lang,reading,readingLanguage = lang === 2 ? 'ja' : langua
   }
   return termBlock;
 }
+const recallModes = ['both','word','meaning'];
+let recallMode = 'both';
+
+function applyRecallMode(row,example) {
+  if (recallMode === 'both') return;
+  const [word,meaning,actions] = row.children;
+  const original = example?.children[0];
+  const translation = example?.children[1];
+  const hideMeaning = recallMode === 'word';
+  const showLabel = tr(hideMeaning ? '显示翻译' : '显示答案');
+  const button = element('button','secondary recall-reveal',showLabel);
+  button.type = 'button';
+  row.classList.add('recall-row');
+  if (translation) translation.children[0].hidden = true;
+  function reveal(visible) {
+    word.hidden = !hideMeaning && !visible;
+    meaning.hidden = hideMeaning && !visible;
+    actions.children[0].hidden = word.hidden;
+    if (original) original.hidden = word.hidden;
+    if (translation) {
+      translation.hidden = meaning.hidden;
+      translation.open = !translation.hidden;
+    }
+    if (example) example.hidden = word.hidden && !translation;
+    button.setAttribute('aria-expanded',visible);
+    button.textContent = visible ? tr('遮住答案') : showLabel;
+  }
+  button.onclick = () => reveal(button.getAttribute('aria-expanded') !== 'true');
+  row.append(button);
+  reveal(false);
+}
+function updateRecallControls() {
+  $('memorization-controls').hidden = view === 'reading' || (view === 'study' && !vocab[category]);
+}
+recallModes.forEach(mode => {
+  $('recall-'+mode).onclick = () => {
+    if (mode === recallMode) return;
+    recallMode = mode;
+    recallModes.forEach(value => $('recall-'+value).setAttribute('aria-pressed',value === mode));
+    if (view === 'review') renderSaved();
+    else if (view === 'jlpt') renderJlptWords();
+    else if (view === 'study') renderWords();
+  };
+});
 function rowFor(lang, group, index) {
   const data = vocab[group][index];
   const word = data[lang+1];
@@ -193,6 +237,7 @@ function rowFor(lang, group, index) {
   controls.append(action('audio',tr('播放发音'),() => speak(spoken,lang)),save,check);
   row.classList.toggle('learned-row',learned.has(key));
   row.append(termBlock,meaning,controls);
+  applyRecallMode(row);
   return row;
 }
 function toKatakana(reading) {
@@ -215,6 +260,7 @@ function normalizeLatin(value) {
   return value.toLowerCase().normalize('NFD').replace(/[\p{M}ʿʾʹʺ']/gu,'');
 }
 function renderWords() {
+  updateRecallControls();
   const isLesson = !vocab[category];
   $('noun-themes').hidden = category !== nounCategory;
   $('phrase-sources').hidden = category !== phraseCategory;
@@ -380,6 +426,7 @@ function renderCustomWord(entry) {
     check
   );
   row.append(wordTerm(word,lang,reading),description,controls);
+  applyRecallMode(row);
   return row;
 }
 const jlptTitles = ['N1 绿宝书','考试真题词汇','N2 绿宝书'];
@@ -453,7 +500,9 @@ function renderJlptWord(entry, inCollection = false) {
   controls.append(action('audio',tr('播放发音'),() => speak(reading.split(/[・／]/)[0],2)),save,check);
   row.classList.toggle('learned-row',learned.has(key));
   row.append(term,meaning,controls);
-  if (sentence) row.append(renderJlptExample(sentence,translation));
+  const example = sentence ? renderJlptExample(sentence,translation) : null;
+  if (example) row.append(example);
+  applyRecallMode(row,example);
   return row;
 }
 function toHiragana(reading) {
@@ -668,6 +717,7 @@ function route() {
   const target = location.hash.slice(1);
   view = ['reading','review','jlpt'].includes(target) ? target : 'study';
   if (view === 'jlpt' && language !== 2) chooseLanguage(2);
+  updateRecallControls();
   updateJlptNav();
   document.querySelectorAll('.view').forEach(section => section.hidden = section.id !== view);
   document.querySelectorAll('[data-page]').forEach(link => {

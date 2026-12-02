@@ -139,3 +139,42 @@ select.ui-lang{appearance:none;color:var(--ink);padding-right:30px;cursor:pointe
 .jlpt-translation{margin-top:4px;font-size:14px}
 .jlpt-translation summary{width:fit-content}
 .jlpt-translation p{margin-top:4px;color:var(--muted)}
+.memorization-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 14px;color:var(--muted);font-size:14px}
+#memorization-modes{margin:0}
+#memorization-modes button[aria-pressed=true]{background:#51309d;border-color:#51309d;color:#fff;font-weight:650}
+.recall-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.recall-row>.term-block{grid-column:1}
+.recall-row>.meaning{grid-column:2}
+.recall-row>.actions{grid-column:3}
+.recall-row>.term-block,.recall-row>.meaning,.recall-row>.actions{grid-row:1}
+.recall-reveal{grid-column:1/-1;justify-self:start}
+.recall-row .jlpt-translation:first-child,.recall-row .jlpt-translation:has(summary[hidden]){margin-top:0}
+
+.memorization-controls:has(~ #jlpt:not([hidden])){
+  display:grid;
+  gap:12px;
+  margin:20px 0 24px;
+  padding:16px 18px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#fff;
+}
+.memorization-controls:has(~ #jlpt:not([hidden])) #memorization-label{
+  color:var(--ink);
+  font-weight:650;
+}
+.memorization-controls:has(~ #jlpt:not([hidden])) #memorization-modes{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  width:min(100%,460px);
+}
+.memorization-controls:has(~ #jlpt:not([hidden])) button{
+  min-height:44px;
+  padding:8px 10px;
+}
+@media(max-width:420px){
+  .memorization-controls:has(~ #jlpt:not([hidden])){padding:14px}
+  .memorization-controls:has(~ #jlpt:not([hidden])) #memorization-modes{gap:6px}
+  .memorization-controls:has(~ #jlpt:not([hidden])) button{padding-inline:5px}
+}

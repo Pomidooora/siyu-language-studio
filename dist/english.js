@@ -74,6 +74,8 @@ const englishSamples = [
   'On Saturday I go to the market with a friend.\nThen I buy bread and coffee.'
 ];
 const englishText = {
+  '背单词模式':'Vocabulary practice','全部显示':'Show both','只看原词':'Word only','只看释义':'Meaning only',
+  '显示答案':'Show answer','遮住答案':'Hide answer','显示翻译':'Show translation',
   '栏目':'Section','词类':'Word class','小类':'Subtype','词汇':'Vocabulary','阅读词汇':'Reading vocabulary','语法':'Grammar',
   '名词':'Nouns','动作性名词（サ变）':'Verbal nouns (suru)','动词':'Verbs','形容词':'Adjectives',
   '副词与拟态词':'Adverbs and mimetic words','片假名外来语':'Katakana loanwords','其他':'Other',
