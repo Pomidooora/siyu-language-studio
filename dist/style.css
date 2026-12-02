@@ -117,3 +117,25 @@ summary{cursor:pointer;color:var(--accent)}
 .phrase-sources a{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
 select.ui-lang{appearance:none;color:var(--ink);padding-right:30px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23676477' stroke-width='1.5' d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center/14px}
 @media(max-width:530px){html[lang=en] nav a{font-size:12px}html[lang=en] .nav-icon{display:none}}
+.custom-word-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;margin-bottom:12px}
+.custom-word-form label{display:grid;gap:5px;font-size:14px;font-weight:600}
+.custom-word-form input,.custom-word-form select{min-width:0;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font:inherit}
+.custom-word-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+.custom-word-meta{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+#custom-status:empty{display:none}
+#custom-status{color:var(--muted);font-size:14px}
+.meaning{overflow-wrap:anywhere}
+@media(max-width:530px){.custom-word-form{grid-template-columns:1fr}}
+#jlpt-filters{display:flex;gap:12px;margin-bottom:13px;align-items:end}
+#jlpt-filters label{display:grid;gap:5px;font-size:14px;min-width:0}
+#jlpt-filters label:last-child{flex:1;max-width:330px}
+#jlpt-filters input,#jlpt-filters select{min-width:0;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font:inherit}
+.jlpt-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+@media(max-width:530px){.sidebar{flex-wrap:wrap}.sidebar nav{margin-left:0;flex-wrap:wrap}.jlpt-heading .secondary{padding:6px 9px}}
+#jlpt-filters{flex-wrap:wrap}
+#jlpt-filters label:last-child{min-width:170px}
+.jlpt-example{grid-column:1/-1;background:#f8f7fb;border-radius:8px;padding:9px 12px;font-size:15px;line-height:1.55}
+.jlpt-example p{margin:0;overflow-wrap:anywhere}
+.jlpt-translation{margin-top:4px;font-size:14px}
+.jlpt-translation summary{width:fit-content}
+.jlpt-translation p{margin-top:4px;color:var(--muted)}

@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="学习阿拉伯语、俄语、日语和西班牙语基础词汇，并逐句对照阅读文章。">
 <title>四语 · 语言学习</title>
-<link rel="stylesheet" href="style.css?v=20261201-6">
-<script defer src="words.js?v=20261201-6"></script>
-<script defer src="lessons.js?v=20261201-6"></script>
-<script defer src="expansion.js?v=20261201-6"></script>
-<script defer src="english.js?v=20261201-6"></script>
-<script defer src="transliteration.js?v=20261201-6"></script>
-<script defer src="app.js?v=20261201-6"></script>
+<link rel="stylesheet" href="style.css?v=20261202-4">
+<script defer src="words.js?v=20261202-4"></script>
+<script defer src="lessons.js?v=20261202-4"></script>
+<script defer src="expansion.js?v=20261202-4"></script>
+<script defer src="english.js?v=20261202-4"></script>
+<script defer src="transliteration.js?v=20261202-4"></script>
+<script defer src="jlpt-words.js?v=20261202-4"></script>
+<script defer src="app.js?v=20261202-4"></script>
 </head>
 <body>
 <div class="shell">
@@ -19,6 +20,7 @@
   <a class="brand" href="#study"><span class="logo" aria-hidden="true">四</span><span><span data-i18n>四语</span><small data-i18n>语言学习</small></span></a>
   <nav data-i18n-aria aria-label="学习方式">
     <a href="#study" data-page="study"><span class="nav-icon" aria-hidden="true" data-icon="book"></span><span data-i18n>基础学习</span></a>
+    <a href="#jlpt" data-page="jlpt" hidden><span class="nav-icon" aria-hidden="true" data-icon="book"></span><span data-i18n>日语 N1 / N2</span></a>
     <a href="#reading" data-page="reading"><span class="nav-icon" aria-hidden="true" data-icon="text"></span><span data-i18n>文章精读</span></a>
     <a href="#review" data-page="review"><span class="nav-icon" aria-hidden="true" data-icon="bookmark"></span><span data-i18n>生词收藏</span></a>
   </nav>
@@ -43,6 +45,22 @@
     </div>
     <div id="lesson-panel" class="panel" hidden></div>
   </section>
+  <section id="jlpt" class="view" hidden>
+    <div class="section-head jlpt-heading"><h2 data-i18n>日语 N1 / N2</h2><a class="secondary" href="#study" data-i18n>返回基础学习</a></div>
+    <div class="categories" id="jlpt-levels" aria-label="JLPT"></div>
+    <div class="categories" id="jlpt-n2-sources"></div>
+    <div id="jlpt-filters">
+      <label><span id="jlpt-group-label"></span><select id="jlpt-group"></select></label>
+      <label id="jlpt-section-field" hidden><span id="jlpt-section-label"></span><select id="jlpt-section"></select></label>
+      <label id="jlpt-subsection-field" hidden><span data-i18n>小类</span><select id="jlpt-subsection"></select></label>
+      <label><span data-i18n>搜索词汇</span><input id="jlpt-search" type="search" data-i18n-placeholder placeholder="原词、读音或释义"></label>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h3 id="jlpt-dataset-title"></h3><p data-i18n>词义以资料中的中文为主，部分外来语附英文。</p></div><span id="jlpt-progress" class="progress"></span></div>
+      <div id="jlpt-rows"></div>
+      <div class="pagination"><button id="jlpt-previous" type="button" data-i18n>上一页</button><span id="jlpt-page"></span><button id="jlpt-next" type="button" data-i18n>下一页</button></div>
+    </div>
+  </section>
   <section id="reading" class="view" hidden>
     <div class="section-head"><h2 data-i18n>文章精读</h2><button class="secondary" id="sample" type="button" data-i18n>载入示例</button></div>
     <form id="reader" class="panel reader">
@@ -54,7 +72,18 @@
     </form>
     <div id="results" hidden><div class="section-head"><h2 data-i18n>原文与译文</h2></div><p class="reading-tip" data-i18n>紫色标记是词库中的词汇。点击标记可查看基础释义和收听发音。</p><div id="lookup" class="lookup" role="status" hidden></div><div id="pairs"></div></div>
   </section>
-  <section id="review" class="view" hidden><div class="section-head"><h2 data-i18n>生词收藏</h2></div><div class="panel" id="saved"></div></section>
+  <section id="review" class="view" hidden>
+    <div class="section-head"><h2 data-i18n>生词收藏</h2><button id="add-word" class="primary" type="button" aria-expanded="false" aria-controls="custom-word-form" data-i18n>添加生词</button></div>
+    <form id="custom-word-form" class="panel custom-word-form" hidden>
+      <label><span data-i18n>语言</span><select id="custom-language"></select></label>
+      <label><span data-i18n>原词</span><input id="custom-term" dir="auto" maxlength="160" required></label>
+      <label><span data-i18n>释义</span><input id="custom-meaning" dir="auto" maxlength="300" required></label>
+      <label><span data-i18n>读音（可选）</span><input id="custom-reading" dir="auto" maxlength="160"></label>
+      <div class="custom-word-actions"><button class="secondary" id="cancel-word" type="button" data-i18n>取消</button><button class="primary" type="submit" data-i18n>保存生词</button></div>
+    </form>
+    <p id="custom-status" role="status"></p>
+    <div class="panel" id="saved"></div>
+  </section>
   <p class="speech-message" id="speech-message" role="status"></p>
 </main>
 </div>

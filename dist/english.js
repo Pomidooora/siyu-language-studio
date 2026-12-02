@@ -74,6 +74,23 @@ const englishSamples = [
   'On Saturday I go to the market with a friend.\nThen I buy bread and coffee.'
 ];
 const englishText = {
+  '栏目':'Section','词类':'Word class','小类':'Subtype','词汇':'Vocabulary','阅读词汇':'Reading vocabulary','语法':'Grammar',
+  '名词':'Nouns','动作性名词（サ变）':'Verbal nouns (suru)','动词':'Verbs','形容词':'Adjectives',
+  '副词与拟态词':'Adverbs and mimetic words','片假名外来语':'Katakana loanwords','其他':'Other',
+  '他动词用法':'Transitive use','自动词用法':'Intransitive use','自他两用':'Both uses','他动词':'Transitive verbs','自动词':'Intransitive verbs',
+  '一类形容词（い）':'い-adjectives','二类形容词（な）':'な-adjectives','普通副词':'General adverbs','拟态词／状态副词':'Mimetic and state adverbs',
+  '显示中文':'Show Chinese','隐藏中文':'Hide Chinese',
+  '日语 N1 / N2':'JLPT N1 / N2','返回基础学习':'Back to basics','N1 绿宝书':'N1 · Green Book','考试真题词汇':'Past exam vocabulary','N2 绿宝书':'N2 Green Book',
+  '日语进阶词汇':'Study JLPT vocabulary','按绿宝书单元或真题考期学习，收藏生词并记录进度。':'Study by book unit or exam session, save words, and track your progress.',
+  '词义以资料中的中文为主，部分外来语附英文。':'The source glosses are mainly in Chinese. Some loanwords include English.',
+  '单元':'Unit','考期':'Exam session','课次':'Lessons','全部':'All','外来语总表':'Loanword list','第 1–8 课':'Lessons 1–8','第 9–16 课':'Lessons 9–16',
+  '搜索词汇':'Search vocabulary','原词、读音或释义':'Word, reading, or meaning',
+  '添加生词':'Add a word','语言':'Language','原词':'Word or phrase','释义':'Meaning','读音（可选）':'Reading (optional)',
+  '取消':'Cancel','保存生词':'Save word','手动添加':'Added by you','删除生词':'Delete word','删除这条生词？':'Delete this word?',
+  '已添加生词。':'Word added.','已删除生词。':'Word deleted.','请输入原词和释义。':'Enter the word and its meaning.',
+  '这个词和释义已经添加过了。':'You’ve already added this word with that meaning.',
+  '当前浏览器无法保存生词。':'This browser could not save your words.',
+  '你可以手动添加生词，或收藏词库中的词。':'Add a word yourself or save one from the vocabulary list.',
   '四语':'Siyu','语言学习':'Language learning','四语 · 语言学习':'Siyu · Language learning','学习方式':'Study modes','基础学习':'Study','文章精读':'Read an article','生词收藏':'Saved words',
   '学习进度保存在此浏览器':'Progress is saved in this browser','我的学习空间':'My study space','四语学习空间':'Siyu study space',
   '选择语言':'Choose a language','选择原文语言':'Choose the source language','搜索单词或中文释义':'Search words or English meanings','名词分类':'Noun categories',

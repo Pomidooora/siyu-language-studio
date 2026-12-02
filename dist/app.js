@@ -4,6 +4,7 @@ const icons = {
   bookmark: '<path data-filled d="M6 4h12v17l-6-4-6 4z"/>',
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
   audio: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/>',
   check: '<path d="m5 12 4 4L19 6"/>'
 };
 const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[name] + '</svg>';
@@ -72,6 +73,7 @@ function write(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
 }
 let studyLocale = read('siyu-study-locale', 'zh') === 'en' ? 'en' : 'zh';
+let customWords = read('siyu-custom-words', []);
 const manualDrafts = {zh:'',en:''};
 const isEnglish = () => studyLocale === 'en';
 const tr = key => isEnglish() ? englishText[key] ?? key : key;
@@ -150,23 +152,27 @@ function wordReading(lang,group,index) {
   if (lang === 2) return data[5];
   return '';
 }
-function rowFor(lang, group, index) {
-  const data = vocab[group][index];
-  const word = data[lang+1];
-  const key = [lang,group,index].join(':');
-  const row = element('div','row');
+function wordTerm(word,lang,reading,readingLanguage = lang === 2 ? 'ja' : languages[lang][0] + '-Latn') {
   const term = element('span','word',word);
   term.lang = languages[lang][0];
   term.dir = 'auto';
   const termBlock = element('div','term-block');
   termBlock.append(term);
-  const reading = wordReading(lang,group,index);
   if (reading) {
     const guide = element('span','kana-guide',reading);
-    guide.lang = lang === 2 ? 'ja' : languages[lang][0] + '-Latn';
-    guide.dir = 'ltr';
+    guide.lang = readingLanguage;
+    guide.dir = 'auto';
     termBlock.append(guide);
   }
+  return termBlock;
+}
+function rowFor(lang, group, index) {
+  const data = vocab[group][index];
+  const word = data[lang+1];
+  const key = [lang,group,index].join(':');
+  const row = element('div','row');
+  const reading = wordReading(lang,group,index);
+  const termBlock = wordTerm(word,lang,reading);
   const largeLabel = group === 0 ? largeNumberLabels[index - (numberMeanings.length - largeNumberLabels.length)] : '';
   const label = largeLabel && !isEnglish() ? largeLabel + ' · ' + Number(data[0]).toLocaleString('en') : meaningFor(group,index);
   const meaning = element('span','meaning',label + (view === 'review' ? ' · ' + languageName(lang) : ''));
@@ -331,11 +337,268 @@ function renderLesson() {
     panel.append(row);
   });
 }
-function renderSaved() {
-  $('saved').replaceChildren(...[...saved].reverse().map(key => key.split(':').map(Number))
-    .filter(([lang,group,index]) => languages[lang] && vocab[group]?.[index]).map(values => rowFor(...values)));
-  if (!$('saved').childElementCount) $('saved').append(element('div','empty',tr('点击单词旁的书签，把想复习的词存到这里。')));
+function persistCustomWords(next) {
+  try {
+    localStorage.setItem('siyu-custom-words',JSON.stringify(next));
+    customWords = next;
+    return true;
+  } catch {
+    $('custom-status').textContent = tr('当前浏览器无法保存生词。');
+    return false;
+  }
 }
+function renderCustomWord(entry) {
+  const {id,lang,word,meaning,reading,done} = entry;
+  const row = element('div','row');
+  const description = element('div','meaning',meaning);
+  description.dir = 'auto';
+  description.append(element('small','custom-word-meta',languageName(lang) + ' · ' + tr('手动添加')));
+  row.classList.toggle('learned-row',done);
+  const states = ['标为已学','取消已学'].map(tr);
+  const controls = element('div','actions');
+  let currentDone = done;
+  const check = action('check',states[Number(done)],() => {
+    const nextDone = !currentDone;
+    if (!persistCustomWords(customWords.map(item => item.id === id ? {...item,done:nextDone} : item))) return;
+    currentDone = nextDone;
+    const label = states[Number(nextDone)];
+    check.setAttribute('aria-pressed',nextDone);
+    check.setAttribute('aria-label',label);
+    check.title = label;
+    row.classList.toggle('learned-row',nextDone);
+  },done);
+  controls.append(
+    action('audio',tr('播放发音'),() => speak(word,lang)),
+    action('trash',tr('删除生词'),() => {
+      if (!window.confirm(tr('删除这条生词？'))) return;
+      if (persistCustomWords(customWords.filter(item => item.id !== id))) {
+        $('custom-status').textContent = tr('已删除生词。');
+        renderSaved();
+        $('add-word').focus();
+      }
+    }),
+    check
+  );
+  row.append(wordTerm(word,lang,reading),description,controls);
+  return row;
+}
+const jlptTitles = ['N1 绿宝书','考试真题词汇','N2 绿宝书'];
+const jlptGroups = ['单元','考期','课次'];
+let jlptSource = 0;
+const jlptDefaultGroups = ['U01','2026.07','1–8'];
+const examSections = [['vocab','词汇'],['reading','阅读词汇'],['grammar','语法']];
+const bookSections = [
+  ['noun','名词'],['suru','动作性名词（サ变）',[['suru-transitive','他动词用法'],['suru-intransitive','自动词用法'],['suru-both','自他两用']]],
+  ['verb','动词',[['verb-transitive','他动词'],['verb-intransitive','自动词']]],
+  ['adjective','形容词',[['adjective-i','一类形容词（い）'],['adjective-na','二类形容词（な）']]],
+  ['adverb','副词与拟态词',[['adverb-ordinary','普通副词'],['adverb-mimetic','拟态词／状态副词']]],
+  ['loanword','片假名外来语'],['other','其他']
+];
+let jlptGroup = jlptDefaultGroups[0];
+let jlptSection = '';
+let jlptSubsection = '';
+let jlptPage = 0;
+const jlptEntries = jlptMaterials.map(groups => Object.entries(groups).flatMap(([group,rows]) =>
+  rows.map(([word,reading,zh,en,detail,section,sentence,translation],index) => ({
+    key:['jlpt',group,index].join(':'), group, word, reading, zh, en, detail, section, sentence, translation
+  }))));
+const jlptByKey = new Map(jlptEntries.flat().map(entry => [entry.key,entry]));
+function jlptLabel(group) {
+  if (group === 'loan') return tr('外来语总表');
+  if (group === '1–8' || group === '9–16') return tr('第 ' + group + ' 课');
+  const date = /^(\d{4})\.(\d{2})$/.exec(group);
+  if (date) return isEnglish() ? group : date[1] + ' 年 ' + Number(date[2]) + ' 月';
+  return group;
+}
+function renderJlptExample(sentence,translation) {
+  const wrapper = element('div','jlpt-example');
+  const original = element('p','',sentence);
+  original.lang = 'ja';
+  wrapper.append(original);
+  if (translation) {
+    const reveal = element('details','jlpt-translation');
+    const summary = element('summary','',tr('显示中文'));
+    const text = element('p','',translation);
+    text.lang = 'zh-CN';
+    reveal.append(summary,text);
+    reveal.addEventListener('toggle',() => {
+      summary.textContent = tr(reveal.open ? '隐藏中文' : '显示中文');
+    });
+    wrapper.append(reveal);
+  }
+  return wrapper;
+}
+function renderJlptWord(entry, inCollection = false) {
+  const {key,group,word,reading,zh,en,detail,sentence,translation} = entry;
+  const row = element('div','row jlpt-row');
+  const hasLoanwordGloss = Boolean(en && /[ァ-ヶ]/.test(word));
+  const term = hasLoanwordGloss ? wordTerm(word,2,en,'en') : wordTerm(word,2,toHiragana(reading));
+  const englishMeaning = isEnglish() && en && !hasLoanwordGloss;
+  const meaning = element('div','meaning',englishMeaning ? en : zh);
+  meaning.lang = englishMeaning ? 'en' : 'zh-CN';
+  const meta = element('small','custom-word-meta',[inCollection ? 'JLPT · '+jlptLabel(group) : '',detail].filter(Boolean).join(' · '));
+  if (meta.textContent) meaning.append(meta);
+  const labels = ['收藏','取消收藏'].map(tr);
+  const save = action('bookmark',labels[Number(saved.has(key))],() => {
+    toggle(saved,key,'siyu-saved',save,labels);
+    if (inCollection) renderSaved();
+  },saved.has(key));
+  const states = ['标为已学','取消已学'].map(tr);
+  const check = action('check',states[Number(learned.has(key))],() => {
+    toggle(learned,key,'siyu-learned',check,states);
+    row.classList.toggle('learned-row',learned.has(key));
+    if (!inCollection) renderJlptProgress();
+  },learned.has(key));
+  const controls = element('div','actions');
+  controls.append(action('audio',tr('播放发音'),() => speak(reading.split(/[・／]/)[0],2)),save,check);
+  row.classList.toggle('learned-row',learned.has(key));
+  row.append(term,meaning,controls);
+  if (sentence) row.append(renderJlptExample(sentence,translation));
+  return row;
+}
+function toHiragana(reading) {
+  return reading.replace(/[ァ-ヶ]/g,char => String.fromCharCode(char.charCodeAt(0)-96));
+}
+function selectedJlptEntries() {
+  const filter = jlptSubsection || jlptSection;
+  return jlptEntries[jlptSource].filter(({group,section}) =>
+    (!jlptGroup || jlptGroup === group) &&
+    (!filter || section === filter || section?.startsWith(filter + '-')));
+}
+function renderJlptProgress() {
+  const rows = selectedJlptEntries();
+  $('jlpt-progress').textContent = studyProgress(rows.filter(entry => learned.has(entry.key)).length,rows.length);
+}
+function renderJlptWords() {
+  const query = normalize(toHiragana($('jlpt-search').value.trim()),2);
+  const matches = selectedJlptEntries().filter(({word,reading,zh,en}) =>
+    [word,reading,zh,en].some(value => normalize(toHiragana(value),2).includes(query)));
+  const pages = Math.max(1,Math.ceil(matches.length/perPage));
+  jlptPage = Math.min(jlptPage,pages-1);
+  const rows = matches.slice(jlptPage*perPage,(jlptPage+1)*perPage).map(entry => renderJlptWord(entry));
+  $('jlpt-rows').replaceChildren(...rows);
+  if (!rows.length) $('jlpt-rows').append(element('div','empty',tr('这个分类里没有匹配的单词。')));
+  $('jlpt-page').textContent = (jlptPage+1) + ' / ' + pages;
+  $('jlpt-previous').disabled = jlptPage === 0;
+  $('jlpt-next').disabled = jlptPage >= pages-1;
+  renderJlptProgress();
+}
+function renderJlpt() {
+  const tabs = (names,indices) => names.map((name,i) => {
+    const source = indices[i];
+    const button = element('button','',tr(name));
+    button.type = 'button';
+    button.setAttribute('aria-pressed',source === jlptSource || name === 'N2' && jlptSource > 0);
+    button.onclick = () => {
+      if (source === jlptSource || name === 'N2' && jlptSource > 0) return;
+      jlptSource = source;
+      jlptGroup = jlptDefaultGroups[source];
+      jlptSection = jlptSubsection = '';
+      jlptPage = 0;
+      $('jlpt-search').value = '';
+      renderJlpt();
+    };
+    return button;
+  });
+  $('jlpt-levels').replaceChildren(...tabs(['N1','N2'],[0,1]));
+  $('jlpt-n2-sources').hidden = jlptSource === 0;
+  $('jlpt-n2-sources').replaceChildren(...tabs(jlptTitles.slice(1),[1,2]));
+  $('jlpt-group-label').textContent = tr(jlptGroups[jlptSource]);
+  $('jlpt-dataset-title').textContent = tr(jlptTitles[jlptSource]);
+  const groupKeys = Object.keys(jlptMaterials[jlptSource]);
+  if (jlptSource === 0) groupKeys.push(groupKeys.shift());
+  if (jlptSource === 1) groupKeys.reverse();
+  $('jlpt-group').replaceChildren(...['',...groupKeys].map(group => {
+    const option = element('option','',group ? jlptLabel(group) : tr('全部'));
+    option.value = group;
+    return option;
+  }));
+  $('jlpt-group').value = jlptGroup;
+  renderJlptSections();
+  renderJlptWords();
+}
+function renderJlptSections() {
+  const sections = jlptSource === 1 ? examSections : bookSections;
+  const children = sections.find(([key]) => key === jlptSection)?.[2] ?? [];
+  $('jlpt-section-field').hidden = jlptSource === 0;
+  $('jlpt-subsection-field').hidden = jlptSource !== 2 || children.length === 0;
+  $('jlpt-section-label').textContent = tr(jlptSource === 1 ? '栏目' : '词类');
+  function options(id,values,selected) {
+    const select = $(id);
+    select.replaceChildren(...[['','全部'],...values].map(([key,label]) => {
+      const option = element('option','',tr(label));
+      option.value = key;
+      return option;
+    }));
+    select.value = selected;
+  }
+  options('jlpt-section',sections,jlptSection);
+  options('jlpt-subsection',children,jlptSubsection);
+}
+$('jlpt-section').onchange = () => {
+  jlptSection = $('jlpt-section').value;
+  jlptSubsection = '';
+  jlptPage = 0;
+  renderJlptSections();
+  renderJlptWords();
+};
+$('jlpt-subsection').onchange = () => {
+  jlptSubsection = $('jlpt-subsection').value;
+  jlptPage = 0;
+  renderJlptWords();
+};
+$('jlpt-group').onchange = () => { jlptGroup = $('jlpt-group').value; jlptPage = 0; renderJlptWords(); };
+$('jlpt-search').oninput = () => { jlptPage = 0; renderJlptWords(); };
+$('jlpt-previous').onclick = () => { jlptPage--; renderJlptWords(); };
+$('jlpt-next').onclick = () => { jlptPage++; renderJlptWords(); };
+function renderSaved() {
+  const collected = [];
+  for (const key of [...saved].reverse()) {
+    const jlpt = jlptByKey.get(key);
+    if (jlpt) {
+      collected.push(renderJlptWord(jlpt,true));
+      continue;
+    }
+    const [lang,group,index] = key.split(':').map(Number);
+    if (languages[lang] && vocab[group]?.[index]) collected.push(rowFor(lang,group,index));
+  }
+  $('saved').replaceChildren(...[...customWords].reverse().map(renderCustomWord),...collected);
+  if (!$('saved').childElementCount) $('saved').append(element('div','empty',tr('你可以手动添加生词，或收藏词库中的词。')));
+}
+function showCustomForm(open) {
+  $('custom-word-form').hidden = !open;
+  $('add-word').setAttribute('aria-expanded',open);
+  if (open) $('custom-term').focus();
+  else $('add-word').focus();
+}
+$('add-word').onclick = () => {
+  const open = $('custom-word-form').hidden;
+  $('custom-status').textContent = '';
+  if (open) $('custom-language').value = String(language);
+  showCustomForm(open);
+};
+$('cancel-word').onclick = () => showCustomForm(false);
+$('custom-word-form').onsubmit = event => {
+  event.preventDefault();
+  const lang = Number($('custom-language').value);
+  const word = $('custom-term').value.trim();
+  const meaning = $('custom-meaning').value.trim();
+  const reading = $('custom-reading').value.trim();
+  if (!languages[lang] || !word || !meaning) {
+    $('custom-status').textContent = tr('请输入原词和释义。');
+    return;
+  }
+  if (customWords.some(item => item.lang === lang && normalize(item.word,lang) === normalize(word,lang) && item.meaning === meaning)) {
+    $('custom-status').textContent = tr('这个词和释义已经添加过了。');
+    return;
+  }
+  const entry = {id:crypto.randomUUID(), lang, word, meaning, reading, done:false};
+  if (!persistCustomWords([...customWords,entry])) return;
+  $('custom-word-form').reset();
+  showCustomForm(false);
+  $('custom-status').textContent = tr('已添加生词。');
+  renderSaved();
+};
 function resetReading() {
   readingRun++;
   $('translate').disabled = false;
@@ -352,6 +615,7 @@ function chooseLanguage(i) {
     $('article').dir = 'auto';
   }
   [...$('languages').children].forEach((button,index) => button.setAttribute('aria-pressed',index === i));
+  updateJlptNav();
   $('study-title').textContent = languageName(i) + ' · ' + tr('基础学习');
   renderWords();
 }
@@ -396,22 +660,30 @@ function renderStudyControls() {
 $('previous').onclick = () => { page--; renderWords(); };
 $('next').onclick = () => { page++; renderWords(); };
 $('search').oninput = () => { page = 0; renderWords(); };
+function updateJlptNav() {
+  const link = document.querySelector('[data-page="jlpt"]');
+  if (link) link.hidden = language !== 2 && view !== 'jlpt';
+}
 function route() {
   const target = location.hash.slice(1);
-  view = ['reading','review'].includes(target) ? target : 'study';
+  view = ['reading','review','jlpt'].includes(target) ? target : 'study';
+  if (view === 'jlpt' && language !== 2) chooseLanguage(2);
+  updateJlptNav();
   document.querySelectorAll('.view').forEach(section => section.hidden = section.id !== view);
   document.querySelectorAll('[data-page]').forEach(link => {
     if (link.dataset.page === view) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
   });
   $('language-title').textContent = tr(view === 'reading' ? '选择原文语言' : '选择语言');
-  document.querySelector('.language-section').hidden = view === 'review';
+  document.querySelector('.language-section').hidden = view === 'review' || view === 'jlpt';
   const headings = {
     study: ['今天，学一点新语言。','从字母、常用词汇和基础语法开始。'],
     reading: ['把文章，读成双语。','逐句对照原文和中文，点击高亮词汇查看释义。'],
-    review: ['复习你收藏的单词。','四种语言的收藏都在这里。']
+    review: ['复习你收藏的单词。','四种语言的收藏都在这里。'],
+    jlpt: ['日语进阶词汇','按绿宝书单元或真题考期学习，收藏生词并记录进度。']
   };
   [$('title').textContent,$('subtitle').textContent] = headings[view].map(tr);
   if (view === 'review') renderSaved();
+  if (view === 'jlpt') renderJlpt();
   if (view === 'study') renderWords();
   window.scrollTo(0,0);
 }
@@ -562,6 +834,14 @@ function applyLocale() {
   localizedNodes.forEach(([node,property,key]) => node[property] = tr(key));
   localizedLabels.forEach(([node,key]) => node.setAttribute('aria-label',tr(key)));
   $('study-locale').value = studyLocale;
+  const selected = $('custom-language').value || String(language);
+  $('custom-language').replaceChildren(...languages.map((_,i) => {
+    const option = element('option','',languageName(i));
+    option.value = String(i);
+    return option;
+  }));
+  $('custom-language').value = selected;
+  $('custom-status').textContent = '';
   renderStudyControls();
   chooseLanguage(language);
   route();
