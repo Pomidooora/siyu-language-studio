@@ -131,7 +131,7 @@ select.ui-lang{appearance:none;color:var(--ink);padding-right:30px;cursor:pointe
 #jlpt-filters label:last-child{flex:1;max-width:330px}
 #jlpt-filters input,#jlpt-filters select{min-width:0;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font:inherit}
 .jlpt-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
-@media(max-width:530px){.sidebar{flex-wrap:wrap}.sidebar nav{margin-left:0;flex-wrap:wrap}.jlpt-heading .secondary{padding:6px 9px}}
+@media(max-width:530px){.jlpt-heading .secondary{padding:6px 9px}}
 #jlpt-filters{flex-wrap:wrap}
 #jlpt-filters label:last-child{min-width:170px}
 .jlpt-example{grid-column:1/-1;background:#f8f7fb;border-radius:8px;padding:9px 12px;font-size:15px;line-height:1.55}
@@ -150,31 +150,33 @@ select.ui-lang{appearance:none;color:var(--ink);padding-right:30px;cursor:pointe
 .recall-reveal{grid-column:1/-1;justify-self:start}
 .recall-row .jlpt-translation:first-child,.recall-row .jlpt-translation:has(summary[hidden]){margin-top:0}
 
-.memorization-controls:has(~ #jlpt:not([hidden])){
+.memorization-controls:has(~ :is(#jlpt,#review):not([hidden])){
   display:grid;
-  gap:12px;
-  margin:20px 0 24px;
-  padding:16px 18px;
-  border:1px solid var(--line);
-  border-radius:14px;
-  background:#fff;
+  gap:10px;
+  margin:22px 0;
 }
-.memorization-controls:has(~ #jlpt:not([hidden])) #memorization-label{
+.memorization-controls:has(~ :is(#jlpt,#review):not([hidden])) #memorization-label{
   color:var(--ink);
   font-weight:650;
 }
-.memorization-controls:has(~ #jlpt:not([hidden])) #memorization-modes{
+.memorization-controls:has(~ :is(#jlpt,#review):not([hidden])) #memorization-modes{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
+  gap:8px;
   width:min(100%,460px);
 }
-.memorization-controls:has(~ #jlpt:not([hidden])) button{
+.memorization-controls:has(~ :is(#jlpt,#review):not([hidden])) button{
   min-height:44px;
-  padding:8px 10px;
+  padding:8px 5px;
 }
-@media(max-width:420px){
-  .memorization-controls:has(~ #jlpt:not([hidden])){padding:14px}
-  .memorization-controls:has(~ #jlpt:not([hidden])) #memorization-modes{gap:6px}
-  .memorization-controls:has(~ #jlpt:not([hidden])) button{padding-inline:5px}
+@media(max-width:600px){
+  .sidebar{display:grid;gap:8px;padding-inline:12px}
+  .sidebar nav{display:flex;flex-wrap:nowrap;gap:4px;margin:0;min-width:0;overflow-x:auto}
+  .sidebar nav a{flex:1 0 auto;justify-content:center;white-space:nowrap;min-height:40px;padding:7px 4px;font-size:13px}
+  .sidebar nav .nav-icon{display:none}
+}
+@media(max-width:360px){
+  .sidebar{padding-inline:8px}
+  .sidebar nav{gap:2px}
+  .sidebar nav a{font-size:12px}
 }
