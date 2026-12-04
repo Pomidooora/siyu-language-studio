@@ -1,0 +1,22 @@
+Siyu pronunciation audio
+The MP3 clips were synthesized with Piper from the site's vocabulary and examples.
+
+Arabic: clartts (medium), based on the ClArTTS dataset, CC BY 4.0.
+https://www.clartts.com/
+https://creativecommons.org/licenses/by/4.0/
+
+Russian: dmitri (medium), based on OHF Voice Datasets, CC0.
+https://github.com/OHF-Voice/voice-datasets
+
+Japanese: hi-fi-captain (medium), based on NICT's Hi-Fi-CAPTAIN corpus,
+CC BY-NC-SA 4.0. Japanese audio in this bundle is distributed for noncommercial
+use under CC BY-NC-SA 4.0.
+https://ast-astrec.nict.go.jp/en/release/hi-fi-captain/
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Spanish: sharvard (medium), based on the Sharvard corpus, CC BY 3.0.
+https://datashare.ed.ac.uk/handle/10283/574
+https://creativecommons.org/licenses/by/3.0/
+
+Piper voices and model notes:
+https://huggingface.co/rhasspy/piper-voices

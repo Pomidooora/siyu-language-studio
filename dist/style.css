@@ -180,3 +180,5 @@ select.ui-lang{appearance:none;color:var(--ink);padding-right:30px;cursor:pointe
   .sidebar nav{gap:2px}
   .sidebar nav a{font-size:12px}
 }
+.jlpt-example:has(.jlpt-example-audio:not([hidden])){position:relative;padding-inline-end:52px}
+.jlpt-example-audio{position:absolute;inset-inline-end:9px;top:8px}

@@ -107,7 +107,10 @@ const englishText = {
   '复习你收藏的单词。':'Review your saved words.','四种语言的收藏都在这里。':'Your saved words from all four languages are here.',
   '平假名与片假名':'Hiragana and katakana','字母表':'Alphabet','例句':'Examples','已学':'Learned',
   '收藏':'Save','取消收藏':'Remove from saved words','标为已学':'Mark as learned','取消已学':'Mark as not learned',
-  '播放发音':'Play pronunciation','当前浏览器无法播放语音。':'This browser cannot play speech.','语音暂时无法播放，请检查设备的语言语音设置。':'Speech is unavailable. Check the voice settings on your device.',
+  '播放发音':'Play pronunciation',
+  '播放例句':'Play example sentence',
+  '语音暂时无法播放，请重试。':'Audio could not play. Please try again.',
+  '这条内容需要设备提供对应语言的语音。':'This entry requires a matching voice on your device.',
   '这个分类里没有匹配的单词。':'No matching words in this category.','点击单词旁的书签，把想复习的词存到这里。':'Select the bookmark beside a word to save it for review.',
   '此句暂无译文。':'No translation available for this sentence.','请输入原文。':'Enter the original text.',
   '正在逐句翻译…':'Translating sentences…','已生成机器译文，适合辅助理解原文。':'Machine translation is ready as a reading aid.'

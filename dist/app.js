@@ -104,22 +104,52 @@ function notifySpeech(message) {
   clearTimeout(speechTimer);
   speechTimer = setTimeout(() => $('speech-message').textContent = '', 4500);
 }
-function speak(word, lang) {
-  if (!('speechSynthesis' in window)) return notifySpeech(tr('当前浏览器无法播放语音。'));
+const pronunciationBase = document.currentScript?.src
+  ? new URL('audio/',document.currentScript.src).href : 'audio/';
+let speechRequest = 0;
+let currentAudio;
+
+function speak(word, lang, knownWord = word) {
+  const request = ++speechRequest;
+  clearTimeout(speechTimer);
+  $('speech-message').textContent = '';
+  currentAudio?.pause();
+  currentAudio = undefined;
   const synth = window.speechSynthesis;
-  const voices = synth.getVoices();
-  const voice = voices.find(v => v.lang.toLowerCase() === languages[lang][1].toLowerCase()) ??
-    voices.find(v => v.lang.toLowerCase().split(/[-_]/)[0] === languages[lang][0]);
-  if (voices.length && !voice) return notifySpeech(isEnglish() ? 'No ' + languageName(lang) + ' voice is installed on this device.' : '此设备尚未安装' + languageName(lang) + '语音。');
+  synth?.cancel();
+
+  const [code,locale] = languages[lang];
+  const catalog = pronunciationClips[code];
+  const clip = Object.hasOwn(catalog,knownWord) ? catalog[knownWord] : null;
+  function failed() {
+    if (request === speechRequest) notifySpeech(tr('语音暂时无法播放，请重试。'));
+  }
+  if (clip) {
+    currentAudio = new Audio(pronunciationBase + code + '/' + clip + '.mp3');
+    currentAudio.addEventListener('error',failed,{once:true});
+    currentAudio.play().catch(failed);
+    return;
+  }
+
+  const voices = synth?.getVoices() ?? [];
+  const voice = voices.find(voice => voice.lang.toLowerCase() === locale.toLowerCase()) ??
+    voices.find(voice => voice.lang.toLowerCase().split(/[-_]/)[0] === code);
+  if (!voice || typeof SpeechSynthesisUtterance !== 'function') {
+    notifySpeech(tr('这条内容需要设备提供对应语言的语音。'));
+    return;
+  }
   const utterance = new SpeechSynthesisUtterance(word);
-  utterance.lang = languages[lang][1];
-  if (voice) utterance.voice = voice;
+  utterance.lang = voice.lang;
+  utterance.voice = voice;
   utterance.rate = .85;
   utterance.onerror = event => {
-    if (!['interrupted','canceled'].includes(event.error)) notifySpeech(tr('语音暂时无法播放，请检查设备的语言语音设置。'));
+    if (!['interrupted','canceled'].includes(event.error)) failed();
   };
-  synth.cancel();
-  synth.speak(utterance);
+  try {
+    synth.speak(utterance);
+  } catch {
+    failed();
+  }
 }
 function element(tag, classes, text) {
   const node = document.createElement(tag);
@@ -173,7 +203,8 @@ function applyRecallMode(row,example) {
   if (recallMode === 'both') return;
   const [word,meaning,actions] = row.children;
   const original = example?.children[0];
-  const translation = example?.children[1];
+  const translation = example?.querySelector('.jlpt-translation');
+  const exampleSpeaker = example?.querySelector('.jlpt-example-audio');
   const hideMeaning = recallMode === 'word';
   const showLabel = tr(hideMeaning ? '显示翻译' : '显示答案');
   const button = element('button','secondary recall-reveal',showLabel);
@@ -185,6 +216,7 @@ function applyRecallMode(row,example) {
     meaning.hidden = hideMeaning && !visible;
     actions.children[0].hidden = word.hidden;
     if (original) original.hidden = word.hidden;
+    if (exampleSpeaker) exampleSpeaker.hidden = word.hidden;
     if (translation) {
       translation.hidden = meaning.hidden;
       translation.open = !translation.hidden;
@@ -473,6 +505,9 @@ function renderJlptExample(sentence,translation) {
     });
     wrapper.append(reveal);
   }
+  const speaker = action('audio',tr('播放例句'),() => speak(sentence,2));
+  speaker.classList.add('jlpt-example-audio');
+  wrapper.append(speaker);
   return wrapper;
 }
 function renderJlptWord(entry, inCollection = false) {
@@ -784,7 +819,9 @@ function renderHighlighted(target, sentence, lang) {
     button.onclick = () => {
       const lookup = $('lookup');
       const terms = [...new Set(match.map(({group,index}) => meaningFor(group,index)))].join(isEnglish() ? ', ' : '、');
-      lookup.replaceChildren(element('strong','',exact),element('span','',terms),action('audio',tr('播放发音'),() => speak(exact,lang)));
+      const {data,group} = match[0];
+      const knownWord = lang === 2 && group === 0 ? data[5] : data[lang+1];
+      lookup.replaceChildren(element('strong','',exact),element('span','',terms),action('audio',tr('播放发音'),() => speak(exact,lang,knownWord)));
       lookup.hidden = false;
       lookup.scrollIntoView({block:'nearest'});
     };
